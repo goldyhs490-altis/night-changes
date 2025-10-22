@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Letters from the Sky — A Good Night Card for Bhagyashri ji</title>
+    <style>
+        /* --- General Setup --- */
+        :root {
+            --dark-blue: #0A0A1C;
+            --indigo: #2C2C54;
+            --glowing-pink: #FFC0CB;
+            --star-yellow: #FFFACD;
+            --envelope-color: #f7f7f7;
+            --glow-filter: drop-shadow(0 0 5px var(--glowing-pink)) drop-shadow(0 0 10px var(--glowing-pink));
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: #000; /* Start with black background */
+            font-family: 'Georgia', serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            position: relative;
+            transition: background 3s ease-in-out;
+        }
+
+        /* --- Welcome Screen & Start Button --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #000000 0%, #1a1a38 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100000;
+            transition: opacity 1s ease-out;
+        }
+
+        #start-button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background: var(--glowing-pink);
+            color: #111;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--glowing-pink);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: pulse-button 1.5s infinite alternate;
+        }
+        #start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--glowing-pink);
+        }
+        @keyframes pulse-button {
+            0% { transform: scale(1); box-shadow: 0 0 10px var(--glowing-pink); }
+            100% { transform: scale(1.02); box-shadow: 0 0 20px var(--glowing-pink); }
+        }
+
+        /* --- Background Effects: Stars & Clouds (Initially Hidden/Opacity 0) --- */
+        #sky-container, #hud, .cloud, .firefly {
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        
+        body.active #sky-container, body.active #hud, body.active .cloud, body.active .firefly {
+            opacity: 1;
+        }
+
+        /* --- FIX: Final Message hidden until the end --- */
+        #final-message-sky {
+            position: absolute;
+            top: 30%;
+            text-align: center;
+            font-size: 3em;
+            color: var(--star-yellow);
+            text-shadow: 0 0 10px var(--star-yellow), 0 0 20px var(--glowing-pink);
+            z-index: 200;
+            opacity: 0; /* Ensures it starts hidden */
+            visibility: hidden; /* Ensures no interaction/layout issues */
+            transition: opacity 3s ease-in-out;
+            pointer-events: none;
+        }
+
+        /* --- Star Animation --- */
+        .star {
+            position: absolute;
+            background-color: var(--star-yellow);
+            border-radius: 50%;
+            opacity: 0; 
+            animation: twinkle 5s infinite alternate ease-in-out;
+            box-shadow: 0 0 5px var(--star-yellow);
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.3; transform: scale(0.9); }
+        }
+
+        /* --- Cloud Animation --- */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(8px);
+            z-index: 1;
+            opacity: 0.4;
+            animation: drift linear infinite;
+        }
+        .cloud:nth-child(1) { width: 150px; height: 40px; top: 10%; left: -200px; animation-duration: 40s; }
+        .cloud:nth-child(2) { width: 250px; height: 60px; top: 30%; right: -300px; animation-duration: 60s; animation-delay: -30s; }
+        .cloud:nth-child(3) { width: 100px; height: 30px; top: 60%; left: -150px; animation-duration: 50s; animation-delay: -10s; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 350px)); }
+        }
+
+        /* --- Firefly Animation --- */
+        .firefly {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background-color: #FFA500;
+            border-radius: 50%;
+            box-shadow: 0 0 5px 2px #FFA500;
+            animation: fly-and-pulse 10s infinite ease-in-out;
+            z-index: 2;
+        }
+
+        @keyframes fly-and-pulse {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+            25% { transform: translate(50px, -30px) scale(1.2); opacity: 0.3; }
+            50% { transform: translate(100px, 50px) scale(0.9); opacity: 1; }
+            75% { transform: translate(-30px, 80px) scale(1.1); opacity: 0.5; }
+        }
+
+        /* --- Letter Styling --- */
+        .envelope-container {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            z-index: 10;
+            pointer-events: auto;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .envelope-icon {
+            font-size: 40px;
+            text-align: center;
+            line-height: 50px;
+            filter: var(--glow-filter);
+            animation: soft-pulse 2s infinite alternate;
+        }
+        @keyframes soft-pulse {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .opened {
+            opacity: 0.3 !important; 
+            pointer-events: none;
+            filter: none !important;
+            animation: none !important;
+        }
+
+        /* --- Message Card --- */
+        .message-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            width: 80%;
+            max-width: 400px;
+            background: linear-gradient(145deg, #222244, #111122);
+            border: 2px solid var(--glowing-pink);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(255, 192, 203, 0.8);
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease-out;
+            perspective: 1000px;
+        }
+        .message-card.open {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotateX(0deg);
+            pointer-events: auto;
+            animation: card-reveal 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+        }
+        @keyframes card-reveal {
+            0% { transform: translate(-50%, -50%) scale(0.5) rotateX(90deg); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1) rotateX(0deg); opacity: 1; }
+        }
+
+        .message-card h3 {
+            color: var(--glowing-pink);
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px var(--glowing-pink);
+        }
+        .message-card p {
+            font-size: 1.2em;
+            line-height: 1.4;
+            color: var(--envelope-color);
+        }
+        .close-btn {
+            background: var(--glowing-pink);
+            color: #111;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .close-btn:hover {
+            background: white;
+        }
+
+        /* --- HUD & Counter --- */
+        #hud {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            font-size: 1.1em;
+            z-index: 50;
+        }
+
+        /* --- Final Animation Screens --- */
+        #ending-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 2s ease-in-out;
+        }
+
+        #ending-screen h2 {
+            font-size: 2.5em;
+            color: var(--glowing-pink);
+            text-shadow: 0 0 15px var(--glowing-pink);
+            margin-bottom: 20px;
+        }
+
+        #ending-screen p {
+            font-size: 1.5em;
+        }
+
+        #moon {
+            font-size: 4em;
+            animation: moon-rise 5s ease-out forwards;
+            position: relative;
+            top: 100px;
+            color: #e0e0e0;
+        }
+        @keyframes moon-rise {
+            0% { transform: translateY(0); opacity: 0; }
+            100% { transform: translateY(-100px); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="backgroundSong" src="Night Changes.mp3" loop preload="auto"></audio>
+    
+    <audio id="clickSound" src="calm_click.mp3" preload="auto"></audio>
+
+    <div id="welcome-screen">
+        <h1 style="color: white; font-size: 2em; margin-bottom: 50px;">A Special Good Night Card For You, Bhagyashri ji 🌙</h1>
+        <button id="start-button">Open Card & Play Music 🎶</button>
+    </div>
+
+    <div class="cloud"></div>
+    <div class="cloud" style="left: -100px;"></div>
+    <div class="cloud" style="right: -250px;"></div>
+    <div class="firefly" style="top: 80%; left: 10%;"></div>
+    <div class="firefly" style="top: 50%; left: 70%; animation-delay: -5s;"></div>
+    <div class="firefly" style="top: 20%; left: 30%; animation-delay: -2s;"></div>
+    <div id="sky-container">
+        </div>
+
+    <div id="final-message-sky">
+        Good Night, My Sweetest Bhagyashri Ji 💖✨
+    </div>
+
+    <div id="message-card" class="message-card">
+        <h3>A Letter From the Sky...</h3>
+        <p id="message-text"></p>
+        <button id="close-message-btn" class="close-btn">Close</button>
+    </div>
+
+    <div id="hud">
+        Letters Collected: <span id="counter">0</span>/12
+    </div>
+
+    <div id="ending-screen">
+        <h2>You've opened every letter of my heart...</h2>
+        <p>Sleep peacefully, my baby jaan. 🌙💞</p>
+        <div id="moon">🌙</div>
+    </div>
+
+
+    <script>
+        // --- Configuration ---
+        const MESSAGES = [
+            "hello Darling ji .", 
+            "kaise ho.",         
+            "btw mujhe pta hai tum kaisi ho .", 
+            "btaau ?.",          
+            "tum pyaari ho.",    
+            "Cute ho.",          
+            "Sweet ho beautifull ho.", 
+            "and sabse important .",   
+            "tum meri ho.",       
+            "My baby I love you sooo much.", 
+            "Thanks A lot meri life ko itna special bnane ke liye.", 
+            "All my dreams begin and end with you, Good Night Bhagyashri ji 💖" 
+        ];
+        const NUM_STARS = 100;
+        const NEXT_LETTER_DELAY = 1500; 
+
+        // --- DOM Elements ---
+        const body = document.body;
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const startButton = document.getElementById('start-button');
+        const skyContainer = document.getElementById('sky-container');
+        const messageCard = document.getElementById('message-card');
+        const messageText = document.getElementById('message-text');
+        const closeBtn = document.getElementById('close-message-btn');
+        const counterElement = document.getElementById('counter');
+        const finalMessageSky = document.getElementById('final-message-sky');
+        const endingScreen = document.getElementById('ending-screen');
+        
+        // 🎶 Audio Elements
+        const backgroundSong = document.getElementById('backgroundSong');
+        const clickSound = document.getElementById('clickSound');
+
+        let lettersOpened = 0;
+        let letterIndex = 0; 
+
+        // --- Utility Functions ---
+        function getRandom(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+        
+        function playClickSound() {
+            clickSound.currentTime = 0;
+            clickSound.play().catch(e => console.warn('Click sound playback prevented:', e));
+        }
+
+        // --- Start Card Functionality ---
+        function startCard() {
+            // 1. Play Song
+            backgroundSong.play().catch(e => {
+                console.error("Music playback failed:", e);
+            }); 
+
+            // 2. Animate out Welcome Screen
+            welcomeScreen.style.opacity = '0';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                
+                // 3. Set Active Body Class to reveal sky elements
+                body.classList.add('active');
+                
+                // 4. Change Background to Night Sky
+                body.style.background = 'linear-gradient(to bottom, var(--dark-blue) 0%, var(--indigo) 70%, #000000 100%)';
+
+                // 5. Start dropping the first letter
+                createEnvelope(); 
+            }, 1000); // Wait for fade-out transition
+        }
+
+
+        // --- Star Generation ---
+        function generateStars() {
+            for (let i = 0; i < NUM_STARS; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = getRandom(1, 3);
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.top = `${getRandom(0, 95)}%`;
+                star.style.left = `${getRandom(0, 95)}%`;
+                star.style.animationDelay = `${getRandom(0, 5)}s`;
+                skyContainer.appendChild(star);
+            }
+        }
+
+        // --- Envelope/Letter Logic ---
+        function createEnvelope() {
+            if (letterIndex >= MESSAGES.length) {
+                return;
+            }
+
+            const message = MESSAGES[letterIndex];
+            const index = letterIndex; 
+
+            const container = document.createElement('div');
+            container.className = 'envelope-container';
+            container.setAttribute('data-index', index);
+            container.style.left = `${getRandom(10, 90)}%`;
+            container.style.top = `-50px`; 
+            
+            const duration = getRandom(15, 25);
+            const moveX = getRandom(-20, 20);
+            const rotateDeg = getRandom(-5, 5);
+            const animationName = `floating-${index}`;
+
+            const styleSheet = document.styleSheets[0];
+            let ruleExists = false;
+            for(let i=0; i < styleSheet.cssRules.length; i++) {
+                if (styleSheet.cssRules[i].name === animationName) {
+                    ruleExists = true;
+                    break;
+                }
+            }
+
+            if (!ruleExists) {
+                styleSheet.insertRule(`
+                    @keyframes ${animationName} {
+                        0% { top: -50px; transform: translateX(0) rotate(0deg); opacity: 1; }
+                        50% { transform: translateX(${moveX}px) rotate(${rotateDeg}deg); }
+                        100% { top: 105vh; transform: translateX(0) rotate(0deg); opacity: 0; }
+                    }
+                `, styleSheet.cssRules.length);
+            }
+
+
+            container.style.animation = `${animationName} ${duration}s linear forwards`;
+            container.style.animationIterationCount = 'infinite';
+
+
+            const icon = document.createElement('span');
+            icon.className = 'envelope-icon';
+            icon.innerHTML = '💌';
+            container.appendChild(icon);
+
+            // Click Handler
+            container.addEventListener('click', () => handleLetterClick(container, message));
+            
+            skyContainer.appendChild(container);
+
+            setTimeout(() => container.style.opacity = '1', 50);
+
+            letterIndex++;
+        }
+
+        function handleLetterClick(letterElement, message) {
+            if (letterElement.classList.contains('opened')) return;
+            
+            playClickSound();
+
+            // Mark as opened
+            letterElement.classList.add('opened');
+            lettersOpened++;
+            counterElement.textContent = lettersOpened;
+
+            letterElement.style.animationPlayState = 'paused';
+            
+            // Show Message Card
+            messageText.innerHTML = message;
+            messageCard.classList.add('open');
+        }
+
+        function closeMessageCard() {
+            messageCard.classList.remove('open');
+            
+            if (lettersOpened === MESSAGES.length) {
+                setTimeout(triggerFinalAnimation, 1000); 
+            } else {
+                setTimeout(createEnvelope, NEXT_LETTER_DELAY); 
+            }
+        }
+
+        // --- Final Sequence ---
+        function triggerFinalAnimation() {
+            // NOTE: backgroundSong.pause() has been removed here, so the music continues to play.
+
+            document.body.style.background = `linear-gradient(to bottom, #111133 0%, #444477 70%, #222244 100%)`;
+            
+            // Make the final message visible before fading it out for the end screen
+            finalMessageSky.style.visibility = 'visible'; // Make element visible
+            finalMessageSky.style.opacity = '1';         // Fade it in
+
+            finalMessageSky.innerHTML += '<span style="font-size: 0.1em; color: transparent; animation: star-heart-pulse 1s infinite alternate;">.</span>';
+            const styleSheet = document.styleSheets[0];
+            let pulseRuleExists = false;
+            for(let i=0; i < styleSheet.cssRules.length; i++) {
+                if (styleSheet.cssRules[i].name === 'star-heart-pulse') {
+                    pulseRuleExists = true;
+                    break;
+                }
+            }
+            
+            if (!pulseRuleExists) {
+                styleSheet.insertRule(`
+                    @keyframes star-heart-pulse {
+                        0% { text-shadow: 0 0 10px var(--star-yellow), 0 0 20px var(--glowing-pink); }
+                        100% { text-shadow: 0 0 5px var(--star-yellow), 0 0 40px var(--glowing-pink); }
+                    }
+                `, styleSheet.cssRules.length);
+            }
+
+            setTimeout(() => {
+                finalMessageSky.style.opacity = '0';
+                // Wait for the message to fade out before showing the final screen
+                setTimeout(() => {
+                    finalMessageSky.style.visibility = 'hidden'; // Hide the element completely
+                    endingScreen.style.visibility = 'visible';
+                    endingScreen.style.opacity = '1';
+                }, 3000); // Wait for finalMessageSky transition (3s) to finish
+            }, 5000); // Show sky message for 5 seconds
+        }
+
+
+        // --- Initialization ---
+        function init() {
+            generateStars();
+            
+            // Event Listeners
+            startButton.addEventListener('click', startCard);
+            closeBtn.addEventListener('click', closeMessageCard);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
